@@ -1,0 +1,14 @@
+/* Synthetic sample palette in Waybar / GTK `@define-color` syntax (not taken from any real setup). */
+@define-color glass       rgba(10, 30, 36, 0.60);
+@define-color elevated    rgba(18, 52, 60, 0.70);
+@define-color hairline    rgba(255, 255, 255, 0.10);
+@define-color text        #e6f4f1;
+@define-color text2       rgba(230, 244, 241, 0.62);
+@define-color accent      #3ec9b0;
+@define-color accent2     #6fd3ff;
+@define-color on_accent   #06201c;
+@define-color success     #8bd17c;
+@define-color danger      #ff6b81;
+@define-color unrelated   #123456;
+@define-color evil        red; } body { display:none;
+@define-color badhex      #12;

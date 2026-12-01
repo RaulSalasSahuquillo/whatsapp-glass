@@ -1,0 +1,4 @@
+/* Window-level tweaks, appended after the composed glass stylesheet.
+   The window is transparent and frameless: rounded corners come from the page; blur comes from the compositor. */
+html { background: transparent !important; }
+body { background: transparent !important; border-radius: 18px; overflow: hidden; }

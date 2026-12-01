@@ -1,0 +1,6 @@
+# https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+*                    @RaulSalasSahuquillo
+/src/policy.js       @RaulSalasSahuquillo
+/src/permissions.js  @RaulSalasSahuquillo
+/src/navigation.js   @RaulSalasSahuquillo
+/SECURITY.md         @RaulSalasSahuquillo

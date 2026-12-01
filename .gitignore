@@ -1,0 +1,29 @@
+# Dependencies and build output
+node_modules/
+dist/
+out/
+*.tgz
+
+# Local runtime data (never commit a WhatsApp profile)
+data/
+*.unread
+.env
+.env.*
+
+# Logs and temporary files
+*.log
+npm-debug.log*
+*.tmp
+*.new
+*.swp
+*~
+.DS_Store
+
+# Editors
+.idea/
+.vscode/
+*.code-workspace
+
+# Test artefacts
+coverage/
+/tmp/

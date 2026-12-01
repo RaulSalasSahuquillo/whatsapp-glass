@@ -1,0 +1,36 @@
+{
+  "name": "whatsapp-glass",
+  "productName": "WhatsApp Glass",
+  "version": "0.1.0",
+  "description": "Unofficial glass-style desktop wrapper for the official WhatsApp Web, built on Electron (Chromium with WebRTC) for Wayland and Hyprland",
+  "main": "src/main.js",
+  "license": "MIT",
+  "private": true,
+  "author": "Raúl Salas Sahuquillo",
+  "homepage": "https://github.com/RaulSalasSahuquillo/whatsapp-glass#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/RaulSalasSahuquillo/whatsapp-glass.git"
+  },
+  "bugs": {
+    "url": "https://github.com/RaulSalasSahuquillo/whatsapp-glass/issues"
+  },
+  "keywords": ["whatsapp", "electron", "wayland", "hyprland", "glass", "transparent", "theme", "desktop"],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test",
+    "test:e2e": "WG_E2E=1 node --test tests/e2e.test.js",
+    "lint": "node scripts/lint.js",
+    "check:links": "node scripts/check-links.js",
+    "screenshots": "electron scripts/generate-screenshots.js",
+    "icons": "electron scripts/generate-icons.js",
+    "install:local": "./scripts/install-local.sh",
+    "build": "./build.sh"
+  },
+  "devDependencies": {
+    "electron": "^34.0.0"
+  }
+}

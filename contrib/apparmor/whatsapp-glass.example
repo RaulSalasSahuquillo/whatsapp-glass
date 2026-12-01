@@ -1,0 +1,13 @@
+# Example AppArmor profile (see scripts/apparmor-profile.sh, which generates this for your Electron path).
+# Replace /path/to/electron with the absolute path of the Electron binary that runs WhatsApp Glass,
+# e.g. <project>/node_modules/electron/dist/electron, then:
+#   sudo cp whatsapp-glass.example /etc/apparmor.d/whatsapp-glass
+#   sudo apparmor_parser -r /etc/apparmor.d/whatsapp-glass
+abi <abi/4.0>,
+include <tunables/global>
+
+profile whatsapp-glass /path/to/electron flags=(unconfined) {
+  userns,
+
+  include if exists <local/whatsapp-glass>
+}

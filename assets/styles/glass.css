@@ -1,0 +1,380 @@
+/* -----------------------------------------------------------------------------
+   WhatsApp Glass - "glass" stylesheet for web.whatsapp.com
+   Injected as author CSS, only into https://web.whatsapp.com/*.
+   Before this file, the app prepends :root { --wg-*: ... } generated from the active theme.
+
+   WhatsApp Web class names are obfuscated and change often, so only stable selectors are used
+   (#app, #side, #main, #pane-side, header, footer, [data-testid], [data-icon], [role], [aria-*])
+   plus WhatsApp's own CSS variables. Every rule is defensive: if a selector stops matching, nothing breaks.
+   Put your own overrides in <config dir>/user.css (see docs/theming.md); they are reloaded live.
+   ----------------------------------------------------------------------------- */
+
+:root {
+  --wg-card:   color-mix(in srgb, var(--wg-elevated) 46%, transparent);
+  --wg-card-2: color-mix(in srgb, var(--wg-elevated) 70%, transparent);
+  --wg-field:  rgba(255, 255, 255, 0.07);
+  --wg-accent-soft: color-mix(in srgb, var(--wg-accent) 24%, transparent);
+  --wg-accent-mid:  color-mix(in srgb, var(--wg-accent) 38%, transparent);
+  --wg-edge: inset 0 1px 0 rgba(255,255,255,.10);
+  --wg-radius: 18px;
+  color-scheme: dark;
+}
+
+/* -- WhatsApp variables (several generations of names; the ones that do not exist are harmless) -- */
+html, body, .dark, .light, body.web, #app {
+  --app-background: transparent !important;
+  --app-background-stripe: transparent !important;
+  --app-background-deeper: transparent !important;
+  --background-default: transparent !important;
+  --background-default-hover: var(--wg-hover) !important;
+  --background-default-active: var(--wg-pressed) !important;
+  --panel-background: transparent !important;
+  --panel-background-deeper: transparent !important;
+  --panel-background-lighter: transparent !important;
+  --panel-header-background: transparent !important;
+  --conversation-panel-background: transparent !important;
+  --conversation-panel-border: var(--wg-hairline) !important;
+  --compose-panel-background: transparent !important;
+  --rich-text-panel-background: transparent !important;
+  --drawer-background: var(--wg-card-2) !important;
+  --drawer-background-deep: var(--wg-card-2) !important;
+  --search-container-background: transparent !important;
+  --input-background: var(--wg-field) !important;
+  --input-border-active: var(--wg-accent) !important;
+  --incoming-background: var(--wg-card-2) !important;
+  --incoming-background-deeper: var(--wg-card-2) !important;
+  --outgoing-background: var(--wg-accent-mid) !important;
+  --outgoing-background-deeper: var(--wg-accent-mid) !important;
+  --message-primary-background: var(--wg-accent-mid) !important;
+  --message-primary-background-deeper: var(--wg-accent-mid) !important;
+  --background-lighter: transparent !important;
+  --WDS-surface-default: transparent !important;
+  --WDS-surface-highlight: var(--wg-hover) !important;
+  --WDS-surface-emphasized: var(--wg-card) !important;
+  --WDS-surface-elevated: var(--wg-card-2) !important;
+  --WDS-background-default: transparent !important;
+  --WDS-background-elevated: var(--wg-card-2) !important;
+  --WDS-content-default: var(--wg-text) !important;
+  --WDS-content-deemphasized: var(--wg-text2) !important;
+  --WDS-border-default: var(--wg-hairline) !important;
+  --WDS-accent: var(--wg-accent) !important;
+  --primary-strong: var(--wg-text) !important;
+  --primary: var(--wg-text) !important;
+  --primary-title: var(--wg-text) !important;
+  --secondary: var(--wg-text2) !important;
+  --secondary-lighter: var(--wg-text3) !important;
+  --teal: var(--wg-accent) !important;
+  --icon: var(--wg-text2) !important;
+  --icon-lighter: var(--wg-text3) !important;
+  --icon-high-emphasis: var(--wg-text) !important;
+  --unread-marker-background: var(--wg-accent) !important;
+  --unread-marker-text: var(--wg-on-accent) !important;
+  --butterbar-connection-background: var(--wg-card) !important;
+  --butterbar-update-background: var(--wg-card) !important;
+  --butterbar-connection-text: var(--wg-text) !important;
+  --butterbar-update-text: var(--wg-text) !important;
+}
+
+/* -- Typography -- */
+html, body, #app, #app * {
+  font-family: Inter, "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif !important;
+}
+::selection { background: var(--wg-accent-mid); color: var(--wg-text); }
+
+/* -- Background: everything transparent; the compositor provides the glass -- */
+html, body, #app, .app-wrapper-web, .app-wrapper-web > div, #app > div, #app > div > div {
+  background: transparent !important;
+  background-image: none !important;
+}
+.app-wrapper-web::before, .app-wrapper-web::after { display: none !important; }  /* green strip at the top */
+
+/* Chat column and conversation pane: two glass "sheets" separated by a hairline of light */
+#side {
+  background: var(--wg-card) !important;
+  border-right: 1px solid var(--wg-hairline) !important;
+  box-shadow: var(--wg-edge);
+}
+#main {
+  background:
+    radial-gradient(1100px 620px at 88% -12%, color-mix(in srgb, var(--wg-accent) 9%, transparent), transparent 62%),
+    radial-gradient(900px 520px at 0% 108%, color-mix(in srgb, var(--wg-accent2) 6%, transparent), transparent 60%) !important;
+}
+/* No doodle pattern behind the conversation */
+#main::before, #main div::before { background-image: none !important; }
+[data-asset-chat-background-dark], [data-asset-chat-background-light] { background-image: none !important; opacity: 0 !important; }
+[data-asset-chat-background-dark]::before, [data-asset-chat-background-light]::before { display: none !important; }
+
+/* Headers and footer: transparent with a 1px hairline */
+#side header, #main header, header[data-testid], [data-testid="conversation-header"] {
+  background: transparent !important;
+  border-bottom: 1px solid var(--wg-hairline) !important;
+}
+#main footer, footer[data-testid] { background: transparent !important; border-top: 0 !important; }
+
+/* Compose box: glass pill */
+footer div:has(> [data-testid="conversation-compose-box-input"]),
+footer div:has(> div > [data-testid="conversation-compose-box-input"]) {
+  background: var(--wg-field) !important;
+  border: 1px solid var(--wg-hairline) !important;
+  border-radius: 24px !important;
+  box-shadow: var(--wg-edge);
+}
+footer [contenteditable="true"] { background: transparent !important; color: var(--wg-text) !important; }
+
+/* Search */
+#side [data-testid="chat-list-search"], #side input[type="search"], #side [role="textbox"] { color: var(--wg-text) !important; }
+#side div:has(> [data-testid="chat-list-search"]), #side div:has(> div > [data-testid="chat-list-search"]) {
+  background: var(--wg-field) !important; border-radius: 14px !important; border: 1px solid var(--wg-hairline) !important;
+}
+
+/* -- Chat list -- */
+#pane-side { background: transparent !important; }
+#pane-side [role="listitem"], #pane-side [role="row"], #pane-side [data-testid="cell-frame-container"] {
+  background: transparent !important; border-radius: 14px !important;
+}
+#pane-side [role="listitem"]:hover, #pane-side [role="row"]:hover { background: var(--wg-hover) !important; }
+#pane-side [aria-selected="true"], #pane-side [aria-selected="true"] > div,
+#pane-side [role="listitem"]:has([aria-selected="true"]), #pane-side [role="row"]:has([aria-selected="true"]) {
+  background: var(--wg-accent-soft) !important; border-radius: 14px !important;
+}
+/* Unread counter (matches WhatsApp's localized aria-label text; "unread" and Spanish "no leido") */
+#pane-side [aria-label*="no leíd" i], #pane-side [aria-label*="unread" i] {
+  background: var(--wg-accent) !important; color: var(--wg-on-accent) !important; border-radius: 99px !important; font-weight: 700 !important;
+}
+/* List separators */
+#pane-side [role="listitem"] > div > div > div, #pane-side [role="row"] > div > div > div { border-color: transparent !important; }
+
+/* -- Messages -- */
+.message-in [data-testid="msg-container"], .message-out [data-testid="msg-container"] {
+  border-radius: 20px !important;
+  box-shadow: var(--wg-edge), 0 4px 14px rgba(0,0,0,.18) !important;
+  border: 1px solid var(--wg-hairline) !important;
+}
+.message-in [data-testid="msg-container"]  { background: var(--wg-card-2) !important; }
+.message-out [data-testid="msg-container"] { background: var(--wg-accent-mid) !important; }
+[data-icon="tail-in"], [data-icon="tail-out"] { display: none !important; }       /* no tails: round bubbles */
+[data-testid="conversation-panel-body"] { background: transparent !important; }
+/* Date / system notices: glass pills */
+[data-testid="chat-date-pill"], [data-testid="system-message"] {
+  background: var(--wg-card) !important; border-radius: 99px !important; color: var(--wg-text2) !important; border: 1px solid var(--wg-hairline) !important;
+}
+
+/* -- Menus, dialogs and side panels -- */
+[role="dialog"], [data-testid="popup-contents"], [role="menu"], ul[role="menu"], [data-testid="drawer-right"] {
+  background: var(--wg-card-2) !important;
+  /* no backdrop-filter: with a transparent window it can be painted ON TOP of the content and blur/dim everything */
+  border: 1px solid var(--wg-hairline) !important;
+  border-radius: var(--wg-radius) !important;
+  box-shadow: var(--wg-edge), 0 18px 48px rgba(0,0,0,.35) !important;
+  color: var(--wg-text) !important;
+}
+[data-animate-modal-backdrop="true"], [data-animate-modal-backdrop] { background: rgba(8,8,14,.45) !important; }
+button, [role="button"] { outline-color: var(--wg-accent) !important; }
+
+/* -- Thin scrollbars -- */
+* { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.18) transparent; }
+::-webkit-scrollbar { width: 6px; height: 6px; background: transparent !important; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,.18) !important; border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,.3) !important; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent !important; }
+
+/* -- Sign-in screen (QR) --
+   The QR code itself is NEVER restyled (it needs contrast): it sits on a light card. */
+.app-wrapper-web > div:has([data-testid="link-device-qr-code"]) {
+  background: transparent !important;
+  color: var(--wg-text) !important;
+}
+.app-wrapper-web > div:has([data-testid="link-device-qr-code"]) * { color: inherit; }
+[data-wg="qr-card"] {
+  background: color-mix(in srgb, var(--wg-accent) 7%, rgba(255,255,255,.94)) !important;
+  color: #1d1f1f !important;
+  border: 1px solid rgba(255,255,255,.55) !important;
+  border-radius: 30px !important;
+  box-shadow: inset 0 1px 0 #fff, 0 24px 70px rgba(0,0,0,.45), 0 0 0 6px rgba(255,255,255,.06) !important;
+}
+[data-wg="qr-card"] * { color: inherit; }
+[data-testid="link-device-qr-code"], [data-testid="link-device-qr-code"] canvas { background: #fff; border-radius: 12px; }
+
+/* -- WhatsApp error pages / empty states -- */
+[data-testid="intro-md-beta-logo-dark"], [data-testid="intro-md-beta-logo-light"] { opacity: .85; }
+/* Text outside the card (footer of the sign-in screen): light on dark glass */
+.app-wrapper-web > div:has([data-testid="link-device-qr-code"]) *:not([data-wg="qr-card"], [data-wg="qr-card"] *) {
+  color: var(--wg-text) !important;
+}
+
+
+/* === Adjustments for the current WhatsApp Web interface (2026) === */
+* { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+
+/* Bubble variables (sent messages use the theme accent, received ones are glass) */
+html, body, .dark, .light, body.web, #app {
+  --WDS-systems-bubble-surface-outgoing: var(--wg-accent-mid) !important;
+  --WDS-systems-bubble-surface-incoming: var(--wg-card-2) !important;
+}
+/* Links inside messages use the accent instead of green */
+[data-testid="msg-container"] a { color: color-mix(in srgb, var(--wg-accent) 55%, #fff) !important; }
+
+/* The left column (chat list) is [data-testid="drawer-left"]: a glass sheet with no blur of its own */
+[data-testid="drawer-left"] {
+  background: var(--wg-card) !important;
+  border-radius: 20px !important;
+  box-shadow: var(--wg-edge) !important;
+}
+/* Empty right-hand screen and the doodle pattern behind the conversation: removed */
+[data-testid="intro-panel"] { background: transparent !important; }
+[data-testid^="conversation-background"] { display: none !important; }
+
+/* Unread counter and selected filter use the accent (were green) */
+#pane-side span[role="status"] { background: var(--wg-accent) !important; color: var(--wg-on-accent) !important; }
+button#all-filter, [data-testid="filter-button"] button[aria-pressed="true"], [data-testid="filter-button"] button[aria-selected="true"] {
+  background: var(--wg-accent-soft) !important; color: var(--wg-text) !important;
+}
+
+/* Panels that open over the list (archived, status, calls, channels, communities, settings):
+   solid, with the chat list hidden underneath so nothing shows through (no ghost text) */
+[data-testid="archived-drawer"], [data-testid="status-drawer"], [data-testid="calls-drawer"],
+[data-testid="newsletter-drawer"], [data-testid="communities-drawer"], [data-testid="settings-drawer"] {
+  background: color-mix(in srgb, var(--wg-elevated) 94%, transparent) !important;
+}
+.two:has(:is([data-testid="archived-drawer"],[data-testid="status-drawer"],[data-testid="calls-drawer"],
+             [data-testid="newsletter-drawer"],[data-testid="communities-drawer"],[data-testid="settings-drawer"])) #side {
+  display: none !important;
+}
+/* Right-hand panel of the sections (Channels, Status, Calls...): transparent, not opaque grey */
+[data-testid="empty-state-drawer"], [data-testid="intro-panel"], [data-testid="empty-state-drawer"] > div > div {
+  background: transparent !important;
+}
+
+/* WhatsApp's brand green (buttons, links, accents) becomes the theme accent */
+html, body, .dark, .light, body.web, #app {
+  --wa-accent: var(--wg-accent) !important;
+  --secondary-button-text: var(--wg-accent) !important;
+  --text-highlight: var(--wg-accent) !important;
+  --blue-link: color-mix(in srgb, var(--wg-accent) 55%, #fff) !important;
+  --WDS-accent: var(--wg-accent) !important;
+  --WDS-secondary-positive: var(--wg-accent) !important;
+  --WDS-persistent-always-branded: var(--wg-accent) !important;
+  --WDS-persistent-activity-indicator: var(--wg-accent) !important;
+}
+
+/* === Startup, panels and accessibility === */
+/* -- Custom startup screen (without the dirty rectangles of the original logo) -- */
+#wa_web_initial_startup { background: transparent !important; }
+#wa_web_initial_startup svg { display: none !important; }
+#wa_web_initial_startup ._apdm { height: 84px !important; width: 84px !important; margin: 0 auto 8px !important; display: block !important;
+  background: var(--wg-accent) !important; border-radius: 0 !important;
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 52'><path d='M37.7 31.2c-.6-.4-3.8-2-4.4-2.1-.6-.2-1-.4-1.4.3l-2 2.5c-.4.4-.8.5-1.5.2-.6-.3-2.7-1-5.1-3.2-2-1.7-3.2-3.8-3.6-4.5-.4-.6 0-1 .3-1.3l1-1.1.6-1.1c.2-.4 0-.8 0-1.1l-2-4.8c-.6-1.3-1.1-1-1.5-1.1h-1.2c-.5 0-1.2.1-1.8.8-.5.6-2.2 2.2-2.2 5.3 0 3.2 2.3 6.3 2.6 6.7.3.4 4.6 7 11 9.7l3.7 1.4c1.5.5 3 .4 4 .2 1.3-.1 3.9-1.5 4.4-3 .5-1.5.5-2.8.4-3-.2-.4-.6-.5-1.3-.8M26 47.2c-3.9 0-7.6-1-11-3l-.7-.4-8.1 2L8.4 38l-.6-.8A21.4 21.4 0 0126 4.4a21.3 21.3 0 0121.4 21.4c0 11.8-9.6 21.4-21.4 21.4M44.2 7.6a25.8 25.8 0 00-40.6 31L0 52l13.7-3.6A25.8 25.8 0 0044.3 7.5' fill='black'/></svg>") center / contain no-repeat !important;
+  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 52'><path d='M37.7 31.2c-.6-.4-3.8-2-4.4-2.1-.6-.2-1-.4-1.4.3l-2 2.5c-.4.4-.8.5-1.5.2-.6-.3-2.7-1-5.1-3.2-2-1.7-3.2-3.8-3.6-4.5-.4-.6 0-1 .3-1.3l1-1.1.6-1.1c.2-.4 0-.8 0-1.1l-2-4.8c-.6-1.3-1.1-1-1.5-1.1h-1.2c-.5 0-1.2.1-1.8.8-.5.6-2.2 2.2-2.2 5.3 0 3.2 2.3 6.3 2.6 6.7.3.4 4.6 7 11 9.7l3.7 1.4c1.5.5 3 .4 4 .2 1.3-.1 3.9-1.5 4.4-3 .5-1.5.5-2.8.4-3-.2-.4-.6-.5-1.3-.8M26 47.2c-3.9 0-7.6-1-11-3l-.7-.4-8.1 2L8.4 38l-.6-.8A21.4 21.4 0 0126 4.4a21.3 21.3 0 0121.4 21.4c0 11.8-9.6 21.4-21.4 21.4M44.2 7.6a25.8 25.8 0 00-40.6 31L0 52l13.7-3.6A25.8 25.8 0 0044.3 7.5' fill='black'/></svg>") center / contain no-repeat !important;
+  animation: wgpulso 1.8s ease-in-out infinite !important; }
+@keyframes wgpulso { 0%,100% { opacity: .55; transform: scale(.96) } 50% { opacity: 1; transform: scale(1) } }
+#wa_web_initial_startup * { color: var(--wg-text) !important; }
+
+/* -- Side panels: opaque dark base + glass tint on top (no leftovers of the previous panel) -- */
+[data-testid="archived-drawer"], [data-testid="status-drawer"], [data-testid="calls-drawer"],
+[data-testid="newsletter-drawer"], [data-testid="communities-drawer"], [data-testid="settings-drawer"] {
+  background: linear-gradient(var(--wg-elevated), var(--wg-elevated)), #15131d !important;
+}
+
+/* -- Legibility and accessibility -- */
+:root { --wg-text2: color-mix(in srgb, var(--wg-text) 80%, transparent); --wg-text3: color-mix(in srgb, var(--wg-text) 62%, transparent); }
+:focus-visible { outline: 2px solid var(--wg-accent) !important; outline-offset: 2px !important; border-radius: 12px; }
+/* Status / Calls / Channels / Archived rows: roomy cards with a hover highlight */
+:is([data-testid="status-drawer"],[data-testid="calls-drawer"],[data-testid="newsletter-drawer"],[data-testid="archived-drawer"],[data-testid="communities-drawer"]) [data-testid="cell-frame-container"] {
+  border-radius: 16px !important; margin: 2px 8px !important; transition: background .15s ease !important;
+}
+:is([data-testid="status-drawer"],[data-testid="calls-drawer"],[data-testid="newsletter-drawer"],[data-testid="archived-drawer"],[data-testid="communities-drawer"]) [data-testid="cell-frame-container"]:hover {
+  background: var(--wg-hover) !important;
+}
+/* empty right-hand screens: soft accent glow and glass buttons */
+[data-testid="empty-state-drawer"] {
+  background: radial-gradient(900px 520px at 50% 40%, color-mix(in srgb, var(--wg-accent) 14%, transparent), transparent 70%) !important;
+}
+[data-testid="empty-state-drawer"] [role="button"] > div:first-child {
+  border: 1px solid var(--wg-hairline) !important; box-shadow: var(--wg-edge) !important;
+}
+[data-testid="empty-state-drawer"] [role="button"]:hover > div:first-child { background: var(--wg-accent-soft) !important; }
+
+
+/* === Every panel that covers the list (new chat, new call, communities, profile...) === */
+:is([data-testid$="-drawer"]):not([data-testid="empty-state-drawer"]):not([data-testid$="-tab-drawer"]):not([data-testid="status-list-drawer"]) {
+  background: linear-gradient(var(--wg-elevated), var(--wg-elevated)), #15131d !important;
+}
+.two:has(:is([data-testid$="-drawer"]):not([data-testid="empty-state-drawer"]):not([data-testid$="-tab-drawer"]):not([data-testid="status-list-drawer"])) #side { display: none !important; }
+
+/* The compose box already has its own focus treatment: no double ring */
+[contenteditable]:focus-visible, input:focus-visible, textarea:focus-visible { outline: none !important; }
+
+/* === Soft animations (disabled with "reduce motion") === */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes wg-pop   { from { opacity: 0; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: none; } }
+  @keyframes wg-fade  { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes wg-slide { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
+  @keyframes wg-rise  { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+  /* messages appearing */
+  [data-testid^="conv-msg-"] > div { animation: wg-pop .26s cubic-bezier(.16,1,.3,1) both; }
+  /* panels opening */
+  :is([data-testid$="-drawer"]):not([data-testid="empty-state-drawer"]):not([data-testid$="-tab-drawer"]):not([data-testid="status-list-drawer"]) { animation: wg-slide .3s cubic-bezier(.16,1,.3,1) both; }
+  /* conversation and empty screens */
+  [data-testid="conversation-panel-body"], [data-testid="empty-state-drawer"] > div, [data-testid="intro-panel"] > div { animation: wg-fade .32s ease-out both; }
+  [data-testid="intro-panel-empty-state-action-tile-group"], [data-testid="empty-state-drawer"] [role="button"] { animation: wg-rise .4s cubic-bezier(.16,1,.3,1) both; }
+  [data-testid="empty-state-drawer"] [role="button"]:nth-child(2), [data-testid="intro-panel-empty-state-action-tile-group"] > *:nth-child(2) { animation-delay: .05s; }
+  [data-testid="empty-state-drawer"] [role="button"]:nth-child(3), [data-testid="intro-panel-empty-state-action-tile-group"] > *:nth-child(3) { animation-delay: .1s; }
+
+  /* interaction transitions */
+  [data-testid="cell-frame-container"], [role="button"], button, [role="tab"], header [aria-label] {
+    transition: background-color .16s ease, transform .14s ease, box-shadow .2s ease, opacity .16s ease, color .16s ease !important;
+  }
+  [data-testid="cell-frame-container"]:active { transform: scale(.985); }
+  button:active, [role="button"]:active { transform: scale(.95); }
+  footer div:has(> [data-testid="conversation-compose-box-input"]) { transition: box-shadow .25s ease, border-color .25s ease !important; }
+  footer div:has(> [data-testid="conversation-compose-box-input"]):focus-within { box-shadow: 0 0 0 3px var(--wg-accent-soft), var(--wg-edge) !important; border-color: var(--wg-accent) !important; }
+  #pane-side [role="listitem"], #pane-side [role="row"] { transition: background-color .18s ease !important; }
+  [data-testid="msg-container"] { transition: filter .2s ease; }
+}
+
+
+/* === Emoji picker, compose box and calls === */
+/* Picker window in glass instead of opaque grey */
+#expressions-panel-container [class*="x16w0wmm"] {
+  background: linear-gradient(var(--wg-elevated), var(--wg-elevated)), #15131d !important;
+  border: 0 !important; border-radius: 20px !important;
+  box-shadow: var(--wg-edge), 0 18px 48px rgba(0,0,0,.4) !important;
+}
+/* Compose box without outlines: only the glass fill */
+footer *:not(button):not([role="button"]) { border: 0 !important; box-shadow: none !important; outline: none !important; }
+footer div:has(> [data-testid="conversation-compose-box-input"]):focus-within { box-shadow: none !important; border: 0 !important; }
+
+
+/* Loading screen (after startup): same custom logo in the accent colour, without the original rectangles */
+[data-testid="wa-web-loading-screen"] svg { display: none !important; }
+[data-testid="wa-web-loading-screen"] span:has(> svg[width="250px"]) {
+  display: block !important; width: 84px !important; height: 84px !important; margin: 0 auto 8px !important;
+  background: var(--wg-accent) !important;
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 52'><path d='M37.7 31.2c-.6-.4-3.8-2-4.4-2.1-.6-.2-1-.4-1.4.3l-2 2.5c-.4.4-.8.5-1.5.2-.6-.3-2.7-1-5.1-3.2-2-1.7-3.2-3.8-3.6-4.5-.4-.6 0-1 .3-1.3l1-1.1.6-1.1c.2-.4 0-.8 0-1.1l-2-4.8c-.6-1.3-1.1-1-1.5-1.1h-1.2c-.5 0-1.2.1-1.8.8-.5.6-2.2 2.2-2.2 5.3 0 3.2 2.3 6.3 2.6 6.7.3.4 4.6 7 11 9.7l3.7 1.4c1.5.5 3 .4 4 .2 1.3-.1 3.9-1.5 4.4-3 .5-1.5.5-2.8.4-3-.2-.4-.6-.5-1.3-.8M26 47.2c-3.9 0-7.6-1-11-3l-.7-.4-8.1 2L8.4 38l-.6-.8A21.4 21.4 0 0126 4.4a21.3 21.3 0 0121.4 21.4c0 11.8-9.6 21.4-21.4 21.4M44.2 7.6a25.8 25.8 0 00-40.6 31L0 52l13.7-3.6A25.8 25.8 0 0044.3 7.5' fill='black'/></svg>") center / contain no-repeat !important;
+  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 52'><path d='M37.7 31.2c-.6-.4-3.8-2-4.4-2.1-.6-.2-1-.4-1.4.3l-2 2.5c-.4.4-.8.5-1.5.2-.6-.3-2.7-1-5.1-3.2-2-1.7-3.2-3.8-3.6-4.5-.4-.6 0-1 .3-1.3l1-1.1.6-1.1c.2-.4 0-.8 0-1.1l-2-4.8c-.6-1.3-1.1-1-1.5-1.1h-1.2c-.5 0-1.2.1-1.8.8-.5.6-2.2 2.2-2.2 5.3 0 3.2 2.3 6.3 2.6 6.7.3.4 4.6 7 11 9.7l3.7 1.4c1.5.5 3 .4 4 .2 1.3-.1 3.9-1.5 4.4-3 .5-1.5.5-2.8.4-3-.2-.4-.6-.5-1.3-.8M26 47.2c-3.9 0-7.6-1-11-3l-.7-.4-8.1 2L8.4 38l-.6-.8A21.4 21.4 0 0126 4.4a21.3 21.3 0 0121.4 21.4c0 11.8-9.6 21.4-21.4 21.4M44.2 7.6a25.8 25.8 0 00-40.6 31L0 52l13.7-3.6A25.8 25.8 0 0044.3 7.5' fill='black'/></svg>") center / contain no-repeat !important;
+}
+[data-testid="wa-web-loading-screen"] * { color: var(--wg-text) !important; }
+/* No animations or composited layers on the startup screens: with a transparent window they produced black rectangles */
+[data-testid="wa-web-loading-screen"], [data-testid="wa-web-loading-screen"] *, #wa_web_initial_startup, #wa_web_initial_startup * {
+  animation: none !important; transition: none !important; will-change: auto !important; opacity: 1 !important; transform: none !important; filter: none !important;
+}
+
+/* The compose box has no outline or fill of its own: just the text over the glass */
+footer div:has(> [data-testid="conversation-compose-box-input"]), footer div:has(> div > [data-testid="conversation-compose-box-input"]) {
+  background: transparent !important; border: 0 !important; box-shadow: none !important;
+}
+
+/* Own (almost opaque) background on the startup screens: overwrites stale pixels and avoids the dark rectangle of the original logo */
+#app [data-testid="wa-web-loading-screen"], #wa_web_initial_startup {
+  background: linear-gradient(var(--wg-glass, rgba(24,22,36,.8)), var(--wg-glass, rgba(24,22,36,.8))), #16141f !important;
+}
+
+
+/* === Chat row: a single highlight layer (three stacked rectangles used to look doubled) === */
+#pane-side [role="row"] { border-radius: 14px !important; background: transparent !important; transition: background-color .16s ease; }
+#pane-side [role="row"]:hover { background: var(--wg-hover) !important; }
+#pane-side [role="row"]:has([aria-selected="true"]) { background: var(--wg-accent-soft) !important; }
+#pane-side [role="row"] [aria-selected], #pane-side [role="row"] [aria-selected] *, #pane-side [role="row"] [data-testid="cell-frame-container"] {
+  background: transparent !important; box-shadow: none !important; border-radius: 14px !important;
+}

@@ -1,0 +1,81 @@
+name: Bug report
+description: Something does not work as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## Privacy first
+        **Do not paste real chat content, contact names, phone numbers, QR codes, session files or screenshots of your conversations.**
+        Describe the problem in words, crop or blur anything personal, or reproduce it on the mock page (`docs/mockup/index.html`).
+        Security problems must be reported privately, see SECURITY.md.
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Checks
+      options:
+        - label: I removed all personal data from this report
+          required: true
+        - label: I searched existing issues and read the troubleshooting guide
+          required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: WhatsApp Glass version
+      placeholder: "0.1.0 (see package.json)"
+    validations:
+      required: true
+  - type: input
+    id: electron
+    attributes:
+      label: Electron version
+      placeholder: "output of: npx electron --version"
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Distribution and compositor
+      placeholder: "e.g. Arch Linux, Hyprland 0.xx, Wayland"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Styling / theme
+        - Notifications / background mode
+        - Calls / camera / microphone / screen sharing
+        - Window / show / hide / focus
+        - Install scripts / AppArmor
+        - Accessibility
+        - Documentation
+        - Other
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log output
+      description: "Run with WHATSAPP_GLASS_DEBUG=1 and paste the relevant [wg] lines. Remove anything personal."
+      render: text
+  - type: textarea
+    id: theme
+    attributes:
+      label: theme.json / user.css (if the problem is visual)
+      render: text

@@ -1,0 +1,15 @@
+:root{
+  --wg-glass: rgba(22, 21, 28, 0.62);
+  --wg-elevated: rgba(41, 39, 55, 0.72);
+  --wg-hairline: rgba(255, 255, 255, 0.08);
+  --wg-hover: rgba(255, 255, 255, 0.08);
+  --wg-pressed: rgba(255, 255, 255, 0.14);
+  --wg-text: #e9e8f2;
+  --wg-text2: rgba(233, 232, 242, 0.62);
+  --wg-text3: rgba(233, 232, 242, 0.38);
+  --wg-accent: #a59cd2;
+  --wg-accent2: #c99dcb;
+  --wg-on-accent: #16151c;
+  --wg-success: #94d072;
+  --wg-danger: #f57697;
+}

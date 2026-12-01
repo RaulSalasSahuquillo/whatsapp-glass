@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability (private)
+    url: https://github.com/RaulSalasSahuquillo/whatsapp-glass/security/advisories/new
+    about: Do not open a public issue for security problems.
+  - name: Questions and help
+    url: https://github.com/RaulSalasSahuquillo/whatsapp-glass/blob/main/SUPPORT.md
+    about: Read the support guide first.

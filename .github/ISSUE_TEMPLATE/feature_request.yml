@@ -1,0 +1,43 @@
+name: Feature request
+description: Suggest an improvement
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Do not paste real chat content, contact names, phone numbers, QR codes or screenshots of your conversations.**
+        Out of scope: anything that automates messaging, scrapes content, alters the WhatsApp protocol or adds telemetry.
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Checks
+      options:
+        - label: I removed all personal data from this request
+          required: true
+        - label: I searched existing issues and the roadmap in the README
+          required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or need
+      description: What are you trying to do that is hard or impossible today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: dropdown
+    id: help
+    attributes:
+      label: Would you like to implement it?
+      options:
+        - "Yes"
+        - "With guidance"
+        - "No"

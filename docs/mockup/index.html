@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>WhatsApp</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--
+  WhatsApp Glass - mock page.
+  Imitates the DOM structure of WhatsApp Web (ids, roles, data-testid attributes, CSS variables) with FICTIONAL data,
+  so the stylesheet can be developed, tested and photographed without a WhatsApp account or any real chat.
+
+  It is served by the app's self-test mode (see docs/development.md):
+    WHATSAPP_GLASS_SELFTEST='mockup?scene=chat' electron .
+  and rendered by scripts/generate-screenshots.js.
+
+  Query parameters
+    scene   chat (default) | loading | emoji
+    frame   1  draws a synthetic desktop wallpaper around a rounded window (used for README screenshots)
+    wp      violet (default) | ocean | amber   wallpaper hue
+    tools   1  shows buttons that exercise notifications, downloads, navigation and permissions
+    call    1  draws a desktop notification for an incoming call (as a notification daemon would)
+-->
+<style>
+  :root{--app-background:#111b21;--panel-background:#111b21;--panel-header-background:#202c33;--conversation-panel-background:#0b141a;
+        --incoming-background:#202c33;--outgoing-background:#005c4b;--compose-panel-background:#202c33;--primary-strong:#e9edef;--secondary:#8696a0;--icon:#aebac1}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#0b141a;color:var(--primary-strong);font:14px/1.35 Inter,"Segoe UI",Helvetica,sans-serif}
+  #app,#app>div{height:100%}
+  .app-wrapper-web{height:100%;position:relative;background:var(--app-background)}
+  .app-wrapper-web::before{content:"";position:absolute;inset:0 0 auto 0;height:127px;background:#00a884;opacity:.4}
+  .two{position:relative;display:flex;height:100%;background:var(--app-background)}
+  #side{width:380px;flex:none;display:flex;flex-direction:column;background:var(--panel-background);border-right:1px solid #222d34}
+  [data-testid="drawer-left"]{display:flex;flex-direction:column;height:100%;min-height:0}
+  header{height:59px;flex:none;display:flex;align-items:center;padding:0 16px;background:var(--panel-header-background);gap:12px}
+  header b{font-weight:600;font-size:16px}
+  header .grow{flex:1}
+  .ico{width:22px;height:22px;color:var(--icon);flex:none}
+  .promo{background:#182229;padding:12px 16px;margin:8px 12px;border-radius:8px}
+  .sec{color:var(--secondary);font-size:13px}
+  .search{padding:8px 12px}
+  .search>div{display:flex;align-items:center;gap:10px;background:#202c33;border-radius:8px;padding:7px 12px}
+  .search input{background:none;border:0;color:var(--primary-strong);outline:0;width:100%;font:inherit}
+  .filters{display:flex;gap:8px;padding:2px 12px 10px}
+  .filters button{background:#202c33;color:var(--secondary);border:0;border-radius:99px;padding:5px 13px;font:inherit;font-size:13px}
+  .filters button[aria-pressed="true"]{background:#0a332c;color:#00a884}
+  #pane-side{flex:1;overflow:auto;background:var(--panel-background)}
+  [role="row"]{display:block;padding:0 6px}
+  [data-testid="cell-frame-container"]{height:72px;display:flex;align-items:center;gap:14px;padding:0 10px;background:var(--panel-background)}
+  [data-testid="cell-frame-container"] .meta{flex:1;min-width:0}
+  [data-testid="cell-frame-container"] .top{display:flex;justify-content:space-between;gap:8px}
+  [data-testid="cell-frame-container"] .top span{font-size:12px;color:var(--secondary)}
+  [data-testid="cell-frame-container"] .bot{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .clip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  span[role="status"]{background:#00a884;color:#111b21;border-radius:99px;min-width:20px;height:20px;padding:0 6px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
+  .av{flex:none;display:block;border-radius:50%}
+  #main{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--conversation-panel-background);position:relative}
+  #main::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,#ffffff08 0 8px,transparent 8px 16px);pointer-events:none}
+  [data-testid="conversation-header"] .who{display:flex;flex-direction:column;flex:1;min-width:0}
+  [data-testid="conversation-panel-body"]{flex:1;overflow:hidden;padding:22px 7% 14px;display:flex;flex-direction:column;gap:6px;position:relative;justify-content:flex-end}
+  [data-testid^="conv-msg-"]{display:flex}
+  .message-in{justify-content:flex-start}.message-out{justify-content:flex-end}
+  [data-testid="msg-container"]{max-width:62%;padding:7px 10px 6px;border-radius:8px;position:relative;font-size:14.2px}
+  .message-in [data-testid="msg-container"]{background:var(--incoming-background)}
+  .message-out [data-testid="msg-container"]{background:var(--outgoing-background)}
+  [data-testid="msg-container"] .time{display:block;text-align:right;font-size:11px;color:var(--secondary);margin-top:2px}
+  [data-testid="msg-container"] .who{display:block;font-size:12.5px;font-weight:600;margin-bottom:2px}
+  .pill{align-self:center;background:#182229;border-radius:8px;padding:5px 12px;font-size:12px;color:var(--secondary);margin:6px 0}
+  footer{flex:none;background:var(--compose-panel-background);padding:10px 14px;position:relative}
+  footer .row{display:flex;align-items:center;gap:12px}
+  footer .row>div:nth-child(2){flex:1}
+  footer [data-testid="conversation-compose-box-input"]{background:#2a3942;border-radius:8px;padding:10px 12px;color:var(--secondary)}
+  [contenteditable]{outline:0;min-height:20px}
+  a{color:#53bdeb}
+  .tools{position:absolute;right:12px;top:70px;z-index:9;display:flex;flex-direction:column;gap:4px}
+  .tools button{font-size:11px}
+
+  /* emoji picker (WhatsApp Web renders it inside #expressions-panel-container) */
+  #expressions-panel-container{position:absolute;left:14px;bottom:76px;z-index:6;width:440px}
+  #expressions-panel-container>div{height:330px;background:#233138;border-radius:12px;display:flex;flex-direction:column;overflow:hidden}
+  .emo-tabs{display:flex;gap:4px;padding:10px 12px 6px;align-items:center}
+  .emo-tabs span{padding:6px 10px;border-radius:8px;font-size:18px}
+  .emo-tabs span.on{background:#ffffff1a}
+  .emo-search{margin:4px 12px 8px;background:#2a3942;border-radius:8px;padding:7px 10px;color:var(--secondary);font-size:13px}
+  .emo-grid{display:grid;grid-template-columns:repeat(9,1fr);gap:2px;padding:0 10px 10px;overflow:hidden}
+  .emo-grid span{font-size:25px;line-height:1;text-align:center;padding:6px 0;border-radius:8px}
+  .emo-grid span.hot{background:#ffffff1f}
+  .emo-title{padding:2px 14px 6px;font-size:12px;color:var(--secondary);text-transform:uppercase;letter-spacing:.04em}
+
+  /* loading screens */
+  [data-testid="wa-web-loading-screen"]{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#0b141a;text-align:center}
+  [data-testid="wa-web-loading-screen"] span{display:block}
+  [data-testid="wa-web-loading-screen"] .title{font-size:22px;font-weight:300;margin-top:6px}
+  .bar{width:240px;height:3px;border-radius:3px;background:#ffffff22;overflow:hidden;margin-top:10px}
+  .bar i{display:block;height:100%;width:62%;background:#8696a0}
+  .lock{color:var(--secondary);font-size:13px;margin-top:22px}
+
+  /* ---- screenshot-only scaffolding: synthetic wallpaper, window frame, notification ---- */
+  body.framed{background:#000}
+  .wp{position:absolute;inset:0;overflow:hidden;background:
+      radial-gradient(70% 90% at 12% 8%, hsl(var(--h1) 78% 46% / .95), transparent 60%),
+      radial-gradient(60% 80% at 92% 18%, hsl(var(--h2) 80% 52% / .85), transparent 62%),
+      radial-gradient(80% 90% at 70% 105%, hsl(var(--h3) 70% 42% / .95), transparent 60%),
+      linear-gradient(160deg, hsl(var(--h1) 55% 14%), hsl(var(--h3) 55% 10%))}
+  .wp::after{content:"";position:absolute;inset:0;background:radial-gradient(40% 30% at 30% 85%, hsl(var(--h2) 90% 70% / .35), transparent 70%)}
+  body.framed .wp.sharp{z-index:-3;position:fixed}
+  #winframe{position:fixed;inset:46px 70px;border-radius:18px;overflow:hidden;z-index:1;border:1px solid rgba(255,255,255,.14);
+            box-shadow:0 30px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(0,0,0,.35)}
+  #winframe .wp.blur{position:absolute;left:-70px;top:-46px;width:100vw;height:100vh;filter:blur(34px) saturate(1.1);z-index:-2}
+  #winframe .tint{position:absolute;inset:0;background:rgba(18,16,26,.30);z-index:-1}
+  #winframe #app{position:absolute;inset:0}
+  .notif{position:fixed;top:124px;right:96px;z-index:5;width:340px;display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:14px;
+         background:rgba(28,26,38,.82);border:1px solid rgba(255,255,255,.14);color:#e9e8f2;box-shadow:0 18px 48px rgba(0,0,0,.5);backdrop-filter:blur(14px)}
+  .notif .tile{width:46px;height:46px;flex:none}
+  .notif b{display:block;font-size:14px}
+  .notif span{font-size:13px;color:rgba(233,232,242,.75)}
+  .notif small{display:block;margin-top:4px;font-size:11px;color:rgba(233,232,242,.45)}
+</style></head>
+<body>
+<script>
+const q = new URLSearchParams(location.search);
+const scene = q.get('scene') || 'chat';
+const framed = q.get('frame') === '1';
+const tools = q.get('tools') === '1';
+const hues = { violet: [262, 300, 232], ocean: [190, 160, 215], amber: [28, 345, 265] };
+const [h1, h2, h3] = hues[q.get('wp')] || hues.violet;
+document.documentElement.style.cssText += `--h1:${h1};--h2:${h2};--h3:${h3}`;
+
+const svg = (d) => `<svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${d}"/></svg>`;
+const I = {
+  search: 'M10 2a8 8 0 1 0 4.9 14.3l5.4 5.4 1.4-1.4-5.4-5.4A8 8 0 0 0 10 2zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12z',
+  menu: 'M12 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0 4z',
+  plus: 'M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z',
+  smile: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm3.5-9a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm-7 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM12 17.5c2.3 0 4.3-1.5 5.1-3.5H6.9c.8 2 2.8 3.5 5.1 3.5z',
+  mic: 'M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z',
+  phone: 'M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11 11 0 0 0 3.6.6 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.6 3.6a1 1 0 0 1-.25 1z',
+};
+const COL = ['#7c6cf0', '#e0679a', '#2fb7a6', '#e59a3a', '#5a8de0', '#b265d6', '#4fae6b'];
+const chats = [
+  ['Alice Johnson', 'Deal. See you at 8, bring the board game', '10:42', 0, 0, true],
+  ['Book club', 'Bob: I finished chapter nine!', '10:15', 0, 1],
+  ['Carol Davies', 'Photo', '09:58', 2, 2],
+  ['Dave Miller', 'Thanks, that fixed it', 'Yesterday', 0, 3],
+  ['Weekend hike', 'Eve: Trailhead at 7:30, coffee first', 'Yesterday', 5, 4],
+  ['Frank Ortiz', 'Sounds good to me', 'Tuesday', 0, 5],
+  ['Grace Lee', 'Voice message (0:23)', 'Tuesday', 0, 6],
+  ['Heidi Novak', 'Happy birthday!', 'Monday', 0, 0],
+];
+if (tools) chats.push(['Download WhatsApp for Windows', 'this chat must NOT be hidden', 'Monday', 0, 1]);
+const initials = (n) => n.split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
+// Avatars are SVG images, like WhatsApp's own <img> avatars (so list-row background rules never repaint them).
+const avatar = (n, c, size = 48) => `<svg class="av" width="${size}" height="${size}" viewBox="0 0 48 48" role="img" aria-label="${n}"><circle cx="24" cy="24" r="24" fill="${c}"/><text x="24" y="30" text-anchor="middle" font-size="18" font-weight="600" fill="#fff" font-family="Inter,sans-serif">${initials(n)}</text></svg>`;
+
+const rows = chats.map(([n, m, t, u, c, sel]) => `
+  <div role="row"><div data-testid="cell-frame-container" ${sel ? 'aria-selected="true"' : ''}>
+    ${avatar(n, COL[c])}
+    <div class="meta"><div class="top"><b class="clip">${n}</b><span>${t}</span></div>
+    <div class="bot"><span class="sec clip">${m}</span>${u ? `<span role="status" aria-label="${u} unread messages">${u}</span>` : ''}</div></div>
+  </div></div>`).join('');
+
+const msgs = [
+  ['pill', 'TODAY'],
+  ['in', 'Are we still on for tonight?', '10:38'],
+  ['out', 'Yes! I booked the table for 8:15.', '10:39'],
+  ['in', 'Perfect. Should I bring the board game?', '10:40'],
+  ['out', 'Definitely. Loser buys dessert \u{1F602}', '10:41'],
+  ['in', 'Deal. See you at 8, bring the board game', '10:42'],
+];
+const body = msgs.map(([k, t, tm], i) => k === 'pill'
+  ? `<div class="pill" data-testid="chat-date-pill">${t}</div>`
+  : `<div data-testid="conv-msg-${i}" class="message-${k}"><div data-testid="msg-container">${t}<span class="time">${tm}${k === 'out' ? ' \u2713\u2713' : ''}</span></div></div>`).join('')
+  + (tools ? `<div class="message-in"><div data-testid="msg-container">Download WhatsApp for Windows (this message must NOT be hidden) <a href="https://example.org/link" id="ext-link">https://example.org/link</a></div></div>` : '');
+
+const emojis = '\u{1F600} \u{1F603} \u{1F604} \u{1F601} \u{1F606} \u{1F605} \u{1F602} \u{1F923} \u{1F642} \u{1F609} \u{1F60A} \u{1F607} \u{1F970} \u{1F60D} \u{1F929} \u{1F618} \u{1F61B} \u{1F61C} \u{1F914} \u{1F928} \u{1F610} \u{1F636} \u{1F60F} \u{1F612} \u{1F644} \u{1F62C} \u{1F60C} \u{1F614} \u{1F634} \u{1F60E} \u{1F913} \u{1F973} \u{1F62E} \u{1F633} \u{1F97A} \u{1F622} \u{1F62D} \u{1F44D} \u{1F44F} \u{1F64C} \u{1F64F} \u{1F4AA} \u{2764}\u{FE0F} \u{1F525} \u{2728}'.split(' ');
+const emojiPanel = `<div id="expressions-panel-container"><div class="x16w0wmm">
+  <div class="emo-tabs"><span class="on">\u{1F600}</span><span>\u{1F3A8}</span><span>GIF</span><span style="margin-left:auto;font-size:13px;color:#8696a0">Emoji</span></div>
+  <div class="emo-search">Search emoji</div><div class="emo-title">Smileys &amp; people</div>
+  <div class="emo-grid">${emojis.map((e, i) => `<span class="${i === 10 ? 'hot' : ''}">${e}</span>`).join('')}</div></div></div>`;
+
+const chatView = `
+ <div class="two">
+  <div id="side"><div data-testid="drawer-left">
+    <header data-testid="chat-list-header"><b class="grow">Chats</b>${svg(I.plus)}${svg(I.menu)}</header>
+    <div class="promo" data-testid="alert-promo" role="banner"><b>Download WhatsApp for Windows</b><br><span class="sec">Get calls, screen sharing and faster notifications</span></div>
+    <div class="search"><div>${svg(I.search)}<input data-testid="chat-list-search" placeholder="Search or start a new chat" aria-label="Search"></div></div>
+    <div class="filters" data-testid="filter-button"><button id="all-filter" aria-pressed="true">All</button><button aria-pressed="false">Unread</button><button aria-pressed="false">Groups</button></div>
+    <div id="pane-side" role="grid">${rows}</div>
+  </div></div>
+  <div id="main">
+    <header data-testid="conversation-header">${avatar('Alice Johnson', COL[0], 40)}<div class="who"><b>Alice Johnson</b><span class="sec">online</span></div>${svg(I.phone)}${svg(I.search)}${svg(I.menu)}</header>
+    <div data-testid="conversation-panel-body">${body}</div>
+    <footer><div class="row">${svg(I.smile)}<div><div><div data-testid="conversation-compose-box-input" contenteditable="true" role="textbox" aria-label="Type a message">Type a message</div></div></div>${svg(I.mic)}</div></footer>
+    ${scene === 'emoji' ? emojiPanel : ''}
+  </div>
+ </div>`;
+
+const loading = `<div data-testid="wa-web-loading-screen">
+  <span><svg width="250px" height="250px" viewBox="0 0 250 250"><rect width="250" height="250" fill="#333"/></svg></span>
+  <div class="title">WhatsApp</div><div class="bar"><i></i></div><div class="sec">Loading your chats</div><div class="lock">End-to-end encrypted</div></div>`;
+
+const toolButtons = `<div class="tools">
+  <button id="b-notif" onclick="Notification.requestPermission().then(p=>{ if(p==='granted') new Notification('Alice Johnson',{body:'See you at 8',tag:'chat-alice'}) })">notify</button>
+  <button id="b-notif2" onclick="new Notification('Alice Johnson',{body:'Second message, same chat',tag:'chat-alice'})">notify 2 (same chat)</button>
+  <button id="b-title" onclick="document.title='(3) WhatsApp'">title (3)</button>
+  <button id="b-title0" onclick="document.title='WhatsApp'">title 0</button>
+  <button id="b-blob" onclick="const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['hello']));a.download='note.txt';document.body.appendChild(a);a.click()">download</button>
+  <button id="b-open" onclick="window.open('https://example.com/new','_blank')">window.open</button>
+  <button id="b-nav" onclick="location.href='https://example.net/away'">navigate away</button>
+  <button id="b-mic" onclick="navigator.mediaDevices.getUserMedia({audio:true}).then(s=>{document.title='mic-ok';s.getTracks().forEach(t=>t.stop())}).catch(e=>document.title='mic-'+e.name)">microphone</button>
+</div>`;
+
+const callNotif = `<div class="notif" role="alert"><svg class="tile" viewBox="0 0 128 128"><rect x="6" y="6" width="116" height="116" rx="28" fill="hsl(${h1} 45% 40%)"/><path transform="translate(24 24) scale(1.54)" fill="#fff" d="M37.7 31.2c-.6-.4-3.8-2-4.4-2.1-.6-.2-1-.4-1.4.3l-2 2.5c-.4.4-.8.5-1.5.2-.6-.3-2.7-1-5.1-3.2-2-1.7-3.2-3.8-3.6-4.5-.4-.6 0-1 .3-1.3l1-1.1.6-1.1c.2-.4 0-.8 0-1.1l-2-4.8c-.6-1.3-1.1-1-1.5-1.1h-1.2c-.5 0-1.2.1-1.8.8-.5.6-2.2 2.2-2.2 5.3 0 3.2 2.3 6.3 2.6 6.7.3.4 4.6 7 11 9.7l3.7 1.4c1.5.5 3 .4 4 .2 1.3-.1 3.9-1.5 4.4-3 .5-1.5.5-2.8.4-3-.2-.4-.6-.5-1.3-.8M26 47.2c-3.9 0-7.6-1-11-3l-.7-.4-8.1 2L8.4 38l-.6-.8A21.4 21.4 0 0126 4.4a21.3 21.3 0 0121.4 21.4c0 11.8-9.6 21.4-21.4 21.4M44.2 7.6a25.8 25.8 0 00-40.6 31L0 52l13.7-3.6A25.8 25.8 0 0044.3 7.5" fill-rule="evenodd"/></svg>
+  <div><b>Carol Davies</b><span>Incoming voice call</span></div></div>`;
+
+const inner = (scene === 'loading' ? loading : chatView) + (tools ? toolButtons : '');
+if (framed) {
+  document.body.className = 'framed';
+  document.body.innerHTML = `<div class="wp sharp"></div>
+    <div id="winframe"><div class="wp blur"></div><div class="tint"></div><div id="app"><div><div class="app-wrapper-web">${inner}</div></div></div></div>`
+    + (q.get('call') === '1' ? callNotif : '');
+} else {
+  document.body.innerHTML = `<div id="app"><div><div class="app-wrapper-web">${inner}</div></div></div>` + (q.get('call') === '1' ? callNotif : '');
+}
+</script>
+</body></html>
