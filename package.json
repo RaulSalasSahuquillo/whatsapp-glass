@@ -31,6 +31,6 @@
     "build": "./build.sh"
   },
   "devDependencies": {
-    "electron": "^34.0.0"
+    "electron": "^45.5.0"
   }
 }
